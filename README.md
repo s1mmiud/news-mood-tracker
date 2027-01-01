@@ -2,6 +2,8 @@
 
 **Does the mood of company news say anything about tomorrow's share price?**
 
+**Live site:** https://news-mood-tracker.vercel.app
+
 I scored the mood of 15,305 headlines about 20 large Indian companies (October to December 2026) and tested them against daily share prices. The site is laid out like a newsletter, scores this week's headlines live, and lets you try any headline yourself.
 
 ## What I found
