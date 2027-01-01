@@ -1,0 +1,13 @@
+{
+  "headlines": 120,
+  "accuracy": 0.65,
+  "most_common_accuracy": 0.48333333333333334,
+  "macro_f1": 0.5960997107836387,
+  "opposite": 7,
+  "positive_scored_above_negative": 0.8229166666666666,
+  "average_mood": {
+    "negative": -0.217,
+    "neutral": -0.006,
+    "positive": 0.307
+  }
+}

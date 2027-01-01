@@ -1,0 +1,14 @@
+.venv
+data
+tests
+__pycache__
+.pytest_cache
+requirements-dev.txt
+train.py
+analyse.py
+collect.py
+build_site.py
+linkedin
+check_indian.py
+pytest.ini
+README.md

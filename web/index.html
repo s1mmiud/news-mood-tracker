@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>News Mood Tracker</title>
+<meta name="description" content="How the news feels about 20 large Indian companies, and an honest test of whether that says anything about tomorrow's share price.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23221a2b'/><path d='M5 20h5l4-10 5 14 4-8h4' fill='none' stroke='%23ffdcc8' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Rozha+One&display=swap">
+<style>
+:root{--desk:#f7c6ab;--sheet:#fffaf5;--tint:#ffe9dc;--ink:#221a2b;--soft:#5d4b56;--rule:#e3bda7;--good:#00695f;--bad:#b3261e;--mid:#f0cdb9;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--desk);color:var(--ink);font:400 1.125rem/1.6 Hind,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:clamp(0px,4vw,48px) 0}
+.sheet{max-width:760px;margin:auto;background:var(--sheet);box-shadow:0 18px 50px -20px rgba(90,40,15,.35)}
+.pad{padding-inline:clamp(20px,7vw,64px)}
+h1,h2,.mast{font-family:"Rozha One",Georgia,serif;font-weight:400;text-wrap:balance}
+.top{background:var(--ink);color:#ffe9dc;padding-block:34px 26px;text-align:center}
+.mast{font-size:clamp(2.3rem,8.5vw,4rem);line-height:1;letter-spacing:-.01em}
+.top p{margin-top:10px;font-size:1rem;color:#e6cbbd}
+h1{font-size:clamp(2.1rem,7vw,3.3rem);line-height:1.04;letter-spacing:-.012em}
+h2{font-size:clamp(1.65rem,5vw,2.2rem);line-height:1.1}
+h3{font-size:1.125rem;font-weight:600}
+p+p{margin-top:16px}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+::selection{background:var(--ink);color:#ffe9dc}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+section{padding-block:clamp(36px,7vw,56px);border-top:1px solid var(--rule)}
+section>h2+*{margin-top:14px}
+.story{border-top:0}
+.story h1+p{margin-top:20px;font-size:1.25rem;line-height:1.5}
+.issue{background:var(--tint);padding-block:24px;border:0}
+.issue ul{list-style:none;padding:0;margin-top:8px}
+.issue li{padding:5px 0}
+.key{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--soft);margin:18px 0 10px}
+.key i{width:130px;height:12px;border-radius:2px;background:linear-gradient(90deg,var(--bad),var(--mid),var(--good))}
+.co{display:grid;grid-template-columns:158px minmax(0,1fr) 54px;gap:14px;align-items:center;width:100%;min-height:40px;padding:4px 0;border:0;border-top:1px solid var(--rule);background:none;font:inherit;font-size:1rem;color:inherit;text-align:left;cursor:pointer}
+.co:hover,.co[aria-pressed=true]{background:var(--tint)}
+.co[aria-pressed=true]{font-weight:600}
+.nm{padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip{display:flex;gap:1px;height:26px}
+.strip i{flex:1;border-radius:1px}
+.avg{text-align:right;padding-right:6px}
+.detail{background:var(--tint);border-radius:6px;padding:clamp(18px,4vw,30px);margin-top:28px;scroll-margin:16px}
+.detail h3{margin-top:22px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:400 14px Hind,sans-serif;fill:var(--soft)}
+.news{list-style:none;padding:0;margin-top:10px}
+.news li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--rule);line-height:1.38;overflow-wrap:anywhere}
+.news a{text-decoration:none}.news a:hover{text-decoration:underline}
+.news small{display:block;color:var(--soft);font-size:.9rem;margin-top:3px}
+.m{font-weight:600}.pos{color:var(--good)}.neg{color:var(--bad)}
+.dark{background:var(--ink);color:#ffe9dc;border:0}
+.dark svg{margin:30px 0 14px}
+.dark svg text{fill:#ffe9dc;font-size:16px}
+form{display:flex;gap:10px}
+input{flex:1;min-width:0;font:inherit;padding:12px 15px;border:2px solid var(--ink);border-radius:5px;background:#fff;color:inherit}
+input::placeholder{color:#755f69}
+.go{font:600 1.05rem Hind,sans-serif;padding:12px 22px;border:0;border-radius:5px;background:var(--ink);color:#ffe9dc;cursor:pointer}
+.go:hover{background:#43324f}
+.eg{margin-top:12px}
+.eg button{display:block;font:inherit;font-size:1rem;border:0;background:none;padding:5px 0;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;text-align:left}
+.read{min-height:230px;margin-top:22px}
+.said{font-family:"Rozha One",Georgia,serif;font-size:clamp(1.4rem,4.4vw,1.9rem);line-height:1.35;overflow-wrap:anywhere}
+.read mark{background:none;color:inherit;border-bottom:4px solid}
+.read mark.pos{border-color:var(--good)}.read mark.neg{border-color:var(--bad)}
+.meter{position:relative;height:14px;border-radius:2px;background:linear-gradient(90deg,var(--bad),var(--mid),var(--good));margin:20px 0 8px}
+.meter b{position:absolute;top:-6px;width:4px;height:26px;margin-left:-2px;background:var(--ink);transition:left .5s cubic-bezier(.16,1,.3,1)}
+.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:.95rem}
+.ends+p{margin-top:14px}
+.fine li{margin-top:10px}.fine ul{padding-left:1.1em;margin-top:14px}
+footer{background:var(--tint);padding-block:26px 34px;font-size:1rem;color:var(--soft)}
+footer p+p{margin-top:8px}
+.tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--ink);color:#ffe9dc;box-shadow:0 0 0 1px #ffe9dc55;padding:6px 10px;border-radius:4px;font-size:.92rem;line-height:1.35;z-index:9;opacity:0;max-width:240px}
+@media(max-width:560px){body{padding:0}.co{grid-template-columns:minmax(0,1fr) 50px;gap:3px 8px;padding-block:8px}.strip{grid-row:2;grid-column:1/-1}.dark svg text{font-size:25px!important}.detail svg text{font-size:22px}.strip{gap:0}.strip i{border-radius:0}form{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header class="top pad"><div class="mast">News Mood Tracker</div><p>Issue 1. October to December 2026</p></header>
+<main>
+<section class="story pad">
+  <h1>The news is good at describing today. Tomorrow is another story.</h1>
+  <p>I scored the mood of 15,305 headlines about 20 large Indian companies, then checked it against their share prices.</p>
+  <p>Cheerful news and rising shares did go together in the days around the news. For the next day, I found no reliable link.</p>
+</section>
+
+<nav class="issue pad" aria-label="In this issue"><h3>In this issue</h3><ul>
+  <li><a href="#board">Mood board:</a> how the news felt about each company, day by day</li>
+  <li><a href="#test">The price test:</a> does mood say anything about tomorrow?</li>
+  <li><a href="#try">Your turn:</a> try the model on any headline</li>
+  <li><a href="#fine">Fine print:</a> how it works, and where it falls short</li></ul></nav>
+
+<section class="pad" id="board">
+  <h2>Mood board</h2>
+  <p>Each row is a company and each block is a trading day, coloured by the average mood of that day’s headlines. Pick a company for its share price and this week’s news.</p>
+  <div class="key"><span>Negative</span><i></i><span>Positive</span></div>
+  <div id="rows"></div>
+  <div class="detail" id="detail" aria-live="polite"></div>
+</section>
+
+<section class="dark pad" id="test">
+  <h2>Can a headline predict tomorrow?</h2>
+  <p>Every trading day I ranked the companies from gloomiest to cheeriest news, then checked whether their shares finished in the same order. A score of 0 means no link and 1 means a perfect match.</p>
+  <svg id="dots" viewBox="0 0 620 290" role="img"></svg>
+  <p><b>Around the news, the link is clear.</b> That makes sense, because many headlines simply report a move that has already happened.</p>
+  <p><b>For the next day, it could easily be luck.</b> The likely range includes zero. A small link is still possible, and three months of news is too little to rule it out.</p>
+</section>
+
+<section class="pad" id="try">
+  <h2>Your turn</h2>
+  <form id="f"><input id="t" maxlength="300" aria-label="Headline" placeholder="Type or paste a headline" autocomplete="off"><button class="go">Read the mood</button></form>
+  <div class="eg" id="eg"></div>
+  <div class="read" id="read" aria-live="polite"></div>
+</section>
+
+<section class="pad fine" id="fine">
+  <h2>Fine print</h2>
+  <p>The model learned from about 9,300 finance tweets already labelled as negative, positive or neutral. It looks at words and pairs of words, so you can always see what moved a score.</p>
+  <ul>
+    <li><b>It reads Indian headlines less well.</b> It was right on 81% of new tweets, but on 65% of 120 Indian headlines labelled by an AI assistant.</li>
+    <li><b>Older headlines have a date but no time.</b> I assumed each one appeared as late as it could have, so the test never uses news from the future.</li>
+    <li><b>It reads headlines, not articles.</b> Sarcasm, context and detail are lost.</li>
+    <li><b>It covers 20 companies over three months.</b> A longer period could give a different answer.</li>
+  </ul>
+</section>
+</main>
+<footer class="pad"><p>Made by Simmi Udasi with Python and FastAPI. A learning project, not investment advice.</p>
+<p>Headlines come from Google News and belong to their publishers. Prices come from Yahoo Finance.</p></footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sign=v=>(+v.toFixed(2)>0?'+':+v.toFixed(2)<0?'−':'')+Math.abs(v).toFixed(2), cls=v=>v>.1?'pos':v<-.1?'neg':'';
+const BAD=[179,38,30],MID=[240,205,185],GOOD=[0,105,95];
+const colour=m=>{const k=Math.min(1,Math.abs(m)/.6),e=m<0?BAD:GOOD;return`rgb(${MID.map((v,i)=>Math.round(v+(e[i]-v)*k))})`};
+const date=d=>new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const tip=$('#tip');
+document.addEventListener('pointermove',e=>{const el=e.target.closest?.('[data-tip]');if(!el){tip.style.opacity=0;return}
+  tip.textContent=el.dataset.tip;tip.style.opacity=1;tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'});
+let site,picked,asked=0;
+
+function rows(){
+  $('#rows').innerHTML=site.companies.map(c=>`<button class="co" aria-pressed="false" data-s="${c.symbol}" aria-label="${esc(c.name)}, average mood ${sign(c.average)}"><span class="nm">${esc(c.name)}</span><span class="strip">${c.mood.map((m,i)=>`<i style="background:${m==null?'transparent':colour(m)}" data-tip="${date(site.days[i])}: ${m==null?'no headlines':`mood ${sign(m)}, ${c.count[i]} headline${c.count[i]>1?'s':''}`}"></i>`).join('')}</span><span class="avg">${sign(c.average)}</span></button>`).join('');
+  $('#rows').addEventListener('click',e=>{const b=e.target.closest('.co');if(b)pick(b.dataset.s,true)});
+}
+function chart(c){
+  const W=600,H=220,L=40,n=c.price.length,lo=Math.min(...c.price),hi=Math.max(...c.price),step=(W-L-6)/(n-1),x=i=>L+step*i,y=v=>10+(H-44)*(1-(v-lo)/((hi-lo)||1));
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share price of ${esc(c.name)}, starting at 100 and ending at ${c.price[n-1]}">
+  ${[lo,(lo+hi)/2,hi].map(t=>`<path d="M${L} ${y(t)}H${W-6}" stroke="var(--rule)"/><text x="${L-8}" y="${y(t)+5}" text-anchor="end">${t.toFixed(0)}</text>`).join('')}
+  <path d="M${c.price.map((v,i)=>x(i).toFixed(1)+' '+y(v).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>
+  ${c.price.map((v,i)=>`<rect x="${x(i)-step/2}" y="0" width="${step}" height="${H-26}" fill="transparent" data-tip="${date(site.days[i])}: price ${v}, mood ${c.mood[i]==null?'none':sign(c.mood[i])}"/>`).join('')}
+  <text x="${L}" y="${H-4}">${date(site.days[0])}</text><text x="${W-6}" y="${H-4}" text-anchor="end">${date(site.days[n-1])}</text></svg>`;
+}
+async function pick(s,scroll){
+  picked=s;const c=site.companies.find(c=>c.symbol===s);
+  document.querySelectorAll('.co').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+  $('#detail').innerHTML=`<h2>${esc(c.name)}</h2><p>${c.headlines.toLocaleString('en-IN')} headlines, average mood ${sign(c.average)}</p><h3>Share price (first day = 100)</h3>${chart(c)}<h3>This week’s news</h3><div id="live"><p>Fetching the latest headlines…</p></div>`;
+  if(scroll)$('#detail').scrollIntoView({block:'start'});
+  let html;
+  try{
+    const r=await fetch('/api/live/'+s);if(!r.ok)throw 0;const d=await r.json();
+    html=d.count?`<p>Average mood <span class="m ${cls(d.mood)}">${sign(d.mood)}</span> across ${d.count} headlines</p><ul class="news">${d.headlines.slice(0,5).map(h=>`<li><span class="m ${cls(h.mood)}">${sign(h.mood)}</span><span><a href="${/^https:/.test(h.link)?esc(h.link):'#'}" target="_blank" rel="noopener noreferrer">${esc(h.title)}</a><small>${esc(h.source)}, ${date(h.published)}</small></span></li>`).join('')}</ul>`:'<p>No headlines this week.</p>';
+  }catch{html='<p>The news feed isn’t answering right now. Try again in a few minutes.</p>'}
+  if(picked===s)$('#live').innerHTML=html;
+}
+function dots(){
+  const T=site.test,data=[['Around the news',T.around_news],['Next day',T.next_day]],phone=innerWidth<=560,x0=phone?20:210,x=v=>x0+(590-x0)*v/.3;
+  $('#dots').setAttribute('aria-label',data.map(([n,d])=>`${n}: ${sign(d.correlation)}, likely range ${d.range.map(sign).join(' to ')}`).join('. '));
+  $('#dots').innerHTML=[0,.1,.2,.3].map(v=>`<path d="M${x(v)} ${phone?52:14}V240" stroke="#ffe9dc" stroke-opacity="${v?.18:.8}"/><text x="${x(v)}" y="266" text-anchor="${v||!phone?'middle':'start'}">${v||'0, no link'}</text>`).join('')+
+  data.map(([n,d],i)=>{const y=74+i*108;return`<text x="0" y="${phone?y-32:y+6}" style="font-size:19px;font-weight:600">${n}${phone?`: ${sign(d.correlation)}`:''}</text><g data-tip="${n}: ${sign(d.correlation)}, 95% range ${sign(d.range[0])} to ${sign(d.range[1])}"><rect x="${x(d.range[0])-10}" y="${y-22}" width="${x(d.range[1])-x(d.range[0])+20}" height="44" fill="transparent"/><path d="M${x(d.range[0])} ${y}H${x(d.range[1])}" stroke="#ff9f78" stroke-width="8" stroke-linecap="round"/><circle cx="${x(d.correlation)}" cy="${y}" r="11" fill="#fff" stroke="#221a2b" stroke-width="3"/></g>${phone?'':`<text x="${x(d.correlation)}" y="${y-24}" text-anchor="middle" style="font-size:19px;font-weight:600">${sign(d.correlation)}</text>`}`}).join('');
+}
+async function read(text){
+  if(!text.trim())return $('#t').focus();
+  const box=$('#read'),mine=++asked;
+  try{
+    const r=await fetch('/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});if(!r.ok)throw 0;const d=await r.json();
+    if(mine!==asked)return;
+    const pull={};d.words.forEach(w=>w.word.split(' ').forEach(p=>{if(!(p in pull)||Math.abs(w.pull)>Math.abs(pull[p]))pull[p]=w.pull}));
+    const said=text.split(/([A-Za-z][A-Za-z&'’-]*)/).map(p=>{const v=pull[p.toLowerCase().replace('’',"'")];return v?`<mark class="${v>0?'pos':'neg'}">${esc(p)}</mark>`:esc(p)}).join('');
+    box.innerHTML=`<p class="said">${said}</p><div class="meter"><b style="left:50%"></b></div><div class="ends"><span>Negative</span><span>Positive</span></div><p>Mood <b class="${cls(d.mood)}">${sign(d.mood)}</b>, read as ${d.label} with ${Math.round(100*d.chances[d.label])}% confidence. ${d.words.length?'Teal underlines pushed the score up and red ones pulled it down.':'It didn’t recognise any telling words.'}</p>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=box.querySelector('.meter b');if(b)b.style.left=50+50*d.mood+'%'}));
+  }catch{if(mine===asked)box.innerHTML='<p>That didn’t work. Check your connection and try again.</p>'}
+}
+const EG=['Infosys shares surge after strong quarterly profit','Bank stocks plunge as bad loans rise','Tata Steel to hold board meeting on Friday'];
+$('#eg').innerHTML=EG.map(e=>`<button type="button">${e}</button>`).join('');
+$('#eg').addEventListener('click',e=>{if(e.target.matches('button')){$('#t').value=e.target.textContent;read(e.target.textContent)}});
+$('#f').addEventListener('submit',e=>{e.preventDefault();read($('#t').value)});
+fetch('/site.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{site=d;rows();dots();pick(d.companies[0].symbol)}).catch(()=>{$('#rows').innerHTML='<p>The data didn’t load. Refresh the page to try again.</p>'});
+$('#t').value=EG[0];read(EG[0]);
+</script>
+</body></html>

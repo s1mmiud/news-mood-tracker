@@ -1,0 +1,36 @@
+{
+  "train": 9259,
+  "valid": 2241,
+  "valid_removed_as_repeats": 121,
+  "alpha": 0.3333333333333333,
+  "cv_macro_f1": 0.7215097159564386,
+  "accuracy": 0.8090138331102187,
+  "macro_f1": 0.7425225013917317,
+  "always_neutral_accuracy": 0.6599732262382865,
+  "always_neutral_macro_f1": 0.26505376344086023,
+  "f1": {
+    "negative": 0.6345864661654136,
+    "positive": 0.7139737991266376,
+    "neutral": 0.8790072388831437
+  },
+  "confusion": [
+    [
+      211,
+      35,
+      69
+    ],
+    [
+      42,
+      327,
+      78
+    ],
+    [
+      97,
+      107,
+      1275
+    ]
+  ],
+  "plain_python_agrees": 1.0,
+  "terms": 8374,
+  "model_kb": 347
+}
